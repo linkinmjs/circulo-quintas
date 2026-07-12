@@ -1,0 +1,77 @@
+{
+  "app": "loop-sesion-circulo",
+  "version": 2,
+  "descripcion": "Cancionero Loop Sesion v2 — 10 canciones estilo El Mató para loopear (una sola base por canción; estrofa y estribillo se diferencian con melodía y voces).",
+  "canciones": [
+    {
+      "title": "Antena",
+      "key": "E",
+      "tempo": 138,
+      "loop": ["E", "E", "Esus4", "E"],
+      "notas": "ESTROFA: Prendo la tele, no hay señal / afuera todos caminan igual. ESTRIBILLO: No hay señal, no hay señal. Melodía estrofa: E3–F#3–G#3 (A3 sobre el sus4). Estribillo: B3 sostenida, cae B–A–G#. Voz 2: unísono/octavas gritadas."
+    },
+    {
+      "title": "Ruta 2",
+      "key": "G",
+      "tempo": 126,
+      "loop": ["G", "G", "Em", "Em"],
+      "notas": "ESTROFA: Se me hizo tarde, se apagó el motor / quedé en la banquina mirando el sol. ESTRIBILLO: Y no vuelvo más. Melodía estrofa: eje B3 (nota común G/Em). Estribillo: D4→B3. Voz 2 estribillo: 3ª abajo (D4↔B3, B3↔G3)."
+    },
+    {
+      "title": "Neón de kiosco",
+      "key": "A",
+      "tempo": 120,
+      "loop": ["A", "A", "D", "D"],
+      "notas": "ESTROFA: Luz de la esquina, luz de titilar / compro un cigarro para no pensar. ESTRIBILLO: Y todo sigue igual. Estribillo: A3 sostenida (pedal glue). Voz 2: arma el acorde (C#4 sobre A, F#3 sobre D)."
+    },
+    {
+      "title": "Baldío",
+      "key": "C",
+      "tempo": 108,
+      "loop": ["Am", "Am", "G", "G"],
+      "notas": "Tónica real: Am. ESTROFA: En el descampado crece el frío / los muertos juegan al balón. ESTRIBILLO: Nadie es mío. Estrofa: E3→D3 (paralela al bajo). Estribillo: C4 sostenida → B3 (semitono). Voz 2: unísono doblado lo-fi."
+    },
+    {
+      "title": "Perro sin dueño",
+      "key": "G",
+      "tempo": 110,
+      "loop": ["Em", "C", "D", "D"],
+      "notas": "Tónica real: Em. ESTROFA: Un perro flaco duerme en el umbral / sueña que es de alguien y despierta igual. ESTRIBILLO: Nadie lo va a buscar. Estrofa: eje G3 (común Em/C), F#3 sobre D. Estribillo: escalera B3→C4→D4. Voz 2: pedal G3, baja a F#3 sobre D."
+    },
+    {
+      "title": "Luz de tubo",
+      "key": "C",
+      "tempo": 100,
+      "loop": ["C", "Am", "G", "G"],
+      "notas": "ESTROFA: Un fluorescente en la cocina / son las cuatro y no hay nadie. ESTRIBILLO: Son las cuatro. Estrofa: eje E3 (común C/Am), D3 sobre G. Estribillo: C4 sostenida → B3 sobre G. Voz 2: 6ª abajo (E3–E3–D3)."
+    },
+    {
+      "title": "Verano en la terminal",
+      "key": "A",
+      "tempo": 116,
+      "loop": ["A", "F#m", "D", "D"],
+      "notas": "Con capo II tocás formas G–Em–C. ESTROFA: Se acaba el verano en la parada / te espero con un helado. ESTRIBILLO: Del otro lado. Estribillo: D4→B3 (en formas). Voz 2: 3ª abajo. El más coreable del set."
+    },
+    {
+      "title": "El último colectivo",
+      "key": "G",
+      "tempo": 124,
+      "loop": ["G", "D", "Em", "C"],
+      "notas": "ESTROFA: Se fue el último de todos / se lo tragó la ciudad. ESTRIBILLO: Y los zombies bailan, no nos vienen a buscar. Estrofa: pedal G3 con caída a F#3 sobre D. Estribillo: arco B3→D4→B3→C4. Voz 2: 3ª abajo. Estructura: E×2 → Es×2 → E×2 → Es×4."
+    },
+    {
+      "title": "Nadie mira el río",
+      "key": "D",
+      "tempo": 130,
+      "loop": ["D", "A", "G", "A"],
+      "notas": "ESTROFA: Nadie mira el agua, nadie mira el sol / se hunde una botella con tu corazón. ESTRIBILLO: Y yo te esperaré, hasta que el agua me tape la piel. Estrofa: escalera que baja F#3–E3–D3–C#3. Estribillo: pedal A3 (sobre G = Gsus2 cantado). Voz 2: canta la escalera debajo del pedal."
+    },
+    {
+      "title": "Fuegos en el alambrado",
+      "key": "C",
+      "tempo": 118,
+      "loop": ["Am", "G", "C", "G"],
+      "notas": "Tónica real: Am. ESTROFA: Hay fuego sobre los pastos / arde el campo, arde el galpón. ESTRIBILLO: Prendé la radio otra vez, que suene hasta el amanecer. Estrofa: E3/D3 vaivén. Estribillo: C4↔B3, pico E4 en 'amanecer'. Voz 2: 3ª abajo. Outro: drone en Am."
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+# nada que ignorar por ahora — app de un solo archivo
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loop Sesion — Taller de canciones</title>
+<style>
+  :root{
+    --bg:#14151a; --panel:#1e2028; --line:#2e313c; --text:#e8e9ed; --muted:#9aa0ae;
+    --rosa:#f472b6; --celeste:#7dd3fc; --violeta:#a78bfa; --amarillo:#fbbf24; --verde:#34d399; --rojo:#fb7185;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:ui-sans-serif,system-ui,'Segoe UI',Roboto,sans-serif}
+  header{padding:16px 22px 4px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  h1{font-size:19px;margin:0}
+  .sub{color:var(--muted);font-size:12.5px;margin:0}
+  .wrap{display:flex;flex-wrap:wrap;gap:16px;padding:12px 22px 26px;align-items:flex-start}
+  .col-circle{flex:1 1 440px;min-width:330px;display:flex;flex-direction:column;gap:14px}
+  .circle-box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px}
+  .side{flex:1 1 340px;min-width:300px;display:flex;flex-direction:column;gap:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px}
+  .card h2{font-size:12.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 9px}
+  button{background:#262935;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 10px;font-size:12.5px;cursor:pointer}
+  button:hover{border-color:var(--celeste)}
+  button.primary{background:var(--celeste);color:#10222e;border-color:var(--celeste);font-weight:700}
+  button.warn{border-color:#5c2733;color:var(--rojo)}
+  button.small{padding:3px 8px;font-size:11.5px;border-radius:6px}
+  .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .row+.row{margin-top:8px}
+  input[type=text],input[type=number],textarea{background:#12131a;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 8px;font-size:13px}
+  textarea{width:100%;min-height:52px;resize:vertical}
+  input[type=range]{accent-color:var(--celeste)}
+  label.fld{font-size:11.5px;color:var(--muted)}
+  .mode button.on,.togglebar button.on{background:#2e2a1d;border-color:var(--amarillo);color:var(--text)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;min-height:34px;padding:6px;border:1px dashed var(--line);border-radius:10px;background:#171921}
+  .chip{display:inline-flex;align-items:center;gap:5px;background:#262935;border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-family:ui-monospace,Consolas,monospace;font-size:13.5px;cursor:pointer}
+  .chip.maj{color:var(--rosa)} .chip.min{color:var(--celeste)} .chip.dom{color:var(--amarillo)} .chip.dim{color:var(--violeta)} .chip.aug{color:var(--verde)} .chip.sus{color:#e8e9ed}
+  .chip.sel{border-color:var(--amarillo);background:#2e2a1d}
+  .chip.playing{border-color:var(--verde);box-shadow:0 0 0 1px var(--verde)}
+  .chip .bar{font-size:10px;color:var(--muted)}
+  .empty{color:var(--muted);font-size:12px;padding:4px}
+  .diat{display:flex;flex-wrap:wrap;gap:5px}
+  .diat button{font-family:ui-monospace,Consolas,monospace;padding:4px 8px}
+  .analysis div.tr{font-size:12.5px;line-height:1.45;padding:5px 7px;border-left:3px solid var(--line);margin:5px 0;background:#171921;border-radius:0 8px 8px 0}
+  .analysis .g2{border-left-color:var(--verde)} .analysis .g1{border-left-color:var(--amarillo)} .analysis .g0{border-left-color:var(--rojo)}
+  .analysis b{font-family:ui-monospace,Consolas,monospace}
+  .tension{display:flex;gap:5px;margin:6px 0;flex-wrap:wrap}
+  .tension span{font-size:11px;border-radius:6px;padding:2px 7px;border:1px solid var(--line)}
+  .T{color:var(--verde)} .S{color:var(--amarillo)} .D{color:var(--rojo)} .X{color:var(--violeta)}
+  .sug{font-size:12.5px;color:var(--text);line-height:1.5;margin:4px 0}
+  .sug em{color:var(--amarillo);font-style:normal}
+  .songlist{display:flex;flex-direction:column;gap:5px;max-height:180px;overflow:auto}
+  .songrow{display:flex;align-items:center;gap:7px;background:#171921;border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:12.5px}
+  .songrow .nm{flex:1;cursor:pointer}
+  .songrow .nm:hover{color:var(--celeste)}
+  .songrow .meta{color:var(--muted);font-size:11px}
+  details{border:1px solid var(--line);border-radius:10px;margin:6px 0;background:#171921}
+  summary{cursor:pointer;padding:8px 10px;font-size:13px;font-weight:600;list-style:none}
+  summary::before{content:'▸ ';color:var(--amarillo)}
+  details[open] summary::before{content:'▾ '}
+  details .body{padding:0 12px 10px;font-size:12.5px;line-height:1.55;color:var(--text)}
+  details .body .como{color:var(--muted);display:block;margin-top:4px}
+  details .body .como b{color:var(--amarillo)}
+  .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted);margin-top:8px}
+  .legend span{display:inline-flex;align-items:center;gap:5px}
+  .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+  text{user-select:none;pointer-events:none}
+  .wedge{cursor:pointer}
+  .hint{font-size:11.5px;color:var(--muted);margin-top:6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Loop Sesion — Taller de canciones</h1>
+  <p class="sub">Círculo de quintas + método <em>Armonía Ilustrada</em> (Callipari). Armá vueltas, escuchalas, analizá el glue y guardá tus canciones.</p>
+</header>
+<div class="wrap">
+  <div class="col-circle">
+    <div class="card">
+      <div class="row mode">
+        <span class="fld" style="font-size:11.5px;color:var(--muted)">Al tocar el círculo:</span>
+        <button id="modeAdd" class="on">➕ Agregar al loop (y sonar)</button>
+        <button id="modeKey">🎯 Elegir tonalidad</button>
+      </div>
+      <div class="hint">Anillo externo = mayores (rosa) · anillo interno = menores (celeste). Todo acorde que toques, suena.</div>
+    </div>
+    <div class="circle-box"><svg id="svg" viewBox="0 0 560 560" width="100%"></svg></div>
+    <div class="card togglebar">
+      <h2>Capas del libro sobre el círculo</h2>
+      <div class="row" id="toggles"></div>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--rosa)"></span>Mayores</span>
+        <span><span class="dot" style="background:var(--celeste)"></span>Menores</span>
+        <span><span class="dot" style="background:var(--violeta)"></span>P/R/L</span>
+        <span><span class="dot" style="background:var(--amarillo)"></span>Sust. tritonal</span>
+        <span><span class="dot" style="background:var(--verde)"></span>Ejes de Bartók</span>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Guía del libro — cómo usar cada regla</h2>
+      <details>
+        <summary>El Glue Mágico (la regla madre)</summary>
+        <div class="body">La melodía es el pegamento: <b>cualquier</b> par de acordes funciona si cantás bien arriba. Regla "la hueso": usá solo notas del acorde que suena, y evitá saltos grandes justo en el cambio.
+        <span class="como"><b>Acá:</b> el panel «Análisis de glue» te dice qué notas comparten tus acordes vecinos — esas son las notas para sostener con la voz mientras cambia el fondo.</span></div>
+      </details>
+      <details>
+        <summary>Cerca y lejos en el círculo</summary>
+        <div class="body">Tonalidades vecinas comparten 6 de 7 notas; el movimiento V→I queda entre gajos adyacentes. Cuanto más lejos en el círculo, más "ajeno" suena el acorde.
+        <span class="como"><b>Acá:</b> mirá la distancia entre los acordes de tu loop en el círculo: pegados = cambio suave, opuestos = sorpresa. Usá lejanía a propósito para el clímax.</span></div>
+      </details>
+      <details>
+        <summary>Los 3 menores adyacentes</summary>
+        <div class="body">Los tres menores de una tonalidad quedan juntos en el anillo interno, y el del medio es el relativo (nombra la tonalidad). Un acorde menor pertenece a 3 tonalidades mayores a la vez.
+        <span class="como"><b>Acá:</b> con la capa «Campo armónico» activa, los tres gajos celestes resaltados son ii, vi y iii. Para modular, pivoteá por un menor compartido entre dos tonalidades.</span></div>
+      </details>
+      <details>
+        <summary>P / R / L: variar moviendo UNA nota</summary>
+        <div class="body">Paralela (C↔Cm), Relativa (C↔Am) y Leading-tone (C↔Em): tres transformaciones que cambian una sola nota, así que los acordes comparten 2 → conexión íntima garantizada.
+        <span class="como"><b>Acá:</b> activá la capa «P/R/L» (líneas violetas desde tu tónica). Para variar tu loop sin romperlo, reemplazá un acorde por su P, R o L en alguna vuelta.</span></div>
+      </details>
+      <details>
+        <summary>Sustituto tritonal (el diámetro)</summary>
+        <div class="body">Dos dominantes enfrentados en el círculo comparten el mismo tritono: G7 y Db7 resuelven ambos a C. Reemplazar uno por otro da bajadas cromáticas de bajo, sabor jazz/tango.
+        <span class="como"><b>Acá:</b> capa «Sust. tritonal»: la línea amarilla une tu V7 con su sustituto. Probalo en el último compás del loop en vez del V.</span></div>
+      </details>
+      <details>
+        <summary>Ejes de Bartók (saltos mágicos)</summary>
+        <div class="body">Acordes a distancia de 3ª menor en el círculo (C–Eb–F#–A) no comparten casi nada… y por eso suenan "a cine de superhéroes". Son el opuesto del glue: cero notas comunes, máxima sorpresa.
+        <span class="como"><b>Acá:</b> capa «Ejes de Bartók» (cruz verde). Receta del libro: mantené tu vuelta simple ("columnas") e insertá UN salto de eje puntual. No todo puede ser vuelo.</span></div>
+      </details>
+      <details>
+        <summary>sus4 → mayor · sus2 → menor</summary>
+        <div class="body">La 4ª está a un semitono de la 3ª mayor y la 2ª pegada a la 3ª menor: por eso un sus4 "cae" solo en el acorde mayor y un sus2 en el menor. Micro-tensión que resuelve sola.
+        <span class="como"><b>Acá:</b> seleccioná un acorde del loop y tocá el botón <b>sus4</b>/<b>sus2</b>. Típico: duplicar el acorde (X sus4 | X) como respiración del loop.</span></div>
+      </details>
+      <details>
+        <summary>Dominante de reinicio (cerrar el loop)</summary>
+        <div class="body">Receta clave para loops: el puente entre el último y el primer acorde puede ser el dominante (V7) del primero. El loop "quiere" volver a empezar.
+        <span class="como"><b>Acá:</b> el panel de sugerencias te calcula ese acorde para tu vuelta actual. Usalo solo en la última repetición antes del estribillo.</span></div>
+      </details>
+      <details>
+        <summary>El randomizador (jugar sin miedo)</summary>
+        <div class="body">Callipari: elegí acordes al azar — de 30 combinaciones, al menos una será mágica. El peligro es confundir casualidad con causalidad: si no sabés por qué sonó bien, no podés repetirlo.
+        <span class="como"><b>Acá:</b> botón <b>🎲 Randomizar</b>: genera una vuelta con una receta del libro (te dice cuál usó). Si te gusta, guardala; el análisis de glue te explica el porqué.</span></div>
+      </details>
+    </div>
+  </div>
+
+  <div class="side">
+    <div class="card">
+      <h2>Canción actual</h2>
+      <div class="row">
+        <input type="text" id="title" placeholder="Título…" style="flex:1;min-width:120px">
+        <label class="fld">Tempo <input type="number" id="bpm" min="60" max="200" value="120" style="width:60px"></label>
+      </div>
+      <div class="row">
+        <span class="fld">Campo armónico de <b id="keyName" style="color:var(--rosa)">C</b> (tocá para agregar):</span>
+      </div>
+      <div class="diat" id="diat"></div>
+      <div class="row" style="margin-top:9px"><span class="fld">Tu vuelta (1 acorde = 1 compás):</span></div>
+      <div class="chips" id="loop"></div>
+      <div class="row" id="chipTools" style="display:none">
+        <span class="fld">Acorde elegido →</span>
+        <button class="small" data-t="maj">May</button>
+        <button class="small" data-t="min">men</button>
+        <button class="small" data-t="d7">7</button>
+        <button class="small" data-t="sus2">sus2</button>
+        <button class="small" data-t="sus4">sus4</button>
+        <button class="small" data-t="dim">°</button>
+        <button class="small" data-t="aug">+</button>
+        <button class="small" id="dupChip">⧉ duplicar</button>
+        <button class="small warn" id="delChip">✕ quitar</button>
+      </div>
+      <div class="tension" id="tension"></div>
+      <div class="row">
+        <button class="primary" id="play">▶ Escuchar loop</button>
+        <button id="stop">■ Parar</button>
+        <label class="fld"><input type="checkbox" id="click" checked> clic de pulso</label>
+        <button class="warn" id="clearLoop">Vaciar vuelta</button>
+      </div>
+      <textarea id="notas" placeholder="Letra / ideas / anotaciones de esta canción…" style="margin-top:8px"></textarea>
+    </div>
+
+    <div class="card">
+      <h2>Acciones</h2>
+      <div class="row">
+        <button class="primary" id="save">💾 Guardar canción</button>
+        <button id="nueva">✚ Nueva</button>
+        <button id="random">🎲 Randomizar</button>
+      </div>
+      <div class="row">
+        <button id="exportar">⬇ Exportar JSON</button>
+        <button id="importar">⬆ Importar JSON</button>
+        <input type="file" id="file" accept=".json,application/json" style="display:none">
+      </div>
+      <div class="hint" id="recipeHint"></div>
+    </div>
+
+    <div class="card">
+      <h2>Mis canciones (<span id="count">0</span>)</h2>
+      <div class="songlist" id="songs"></div>
+      <div class="hint">Se guardan en memoria mientras la página está abierta: <b>exportá el JSON</b> para no perderlas, e importalo la próxima vez.</div>
+    </div>
+
+    <div class="card analysis">
+      <h2>Análisis de glue de tu vuelta</h2>
+      <div id="analysis"><div class="empty">Agregá al menos 2 acordes.</div></div>
+      <h2 style="margin-top:12px">Sugerencias del libro</h2>
+      <div id="sug"><div class="empty">—</div></div>
+    </div>
+  </div>
+</div>
+<script>
+/* ===== teoría ===== */
+const NAMES=['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+const TYPES={
+ maj:{iv:[0,4,7],lab:'',cls:'maj'},
+ min:{iv:[0,3,7],lab:'m',cls:'min'},
+ d7:{iv:[0,4,7,10],lab:'7',cls:'dom'},
+ sus2:{iv:[0,2,7],lab:'sus2',cls:'sus'},
+ sus4:{iv:[0,5,7],lab:'sus4',cls:'sus'},
+ dim:{iv:[0,3,6],lab:'°',cls:'dim'},
+ aug:{iv:[0,4,8],lab:'+',cls:'aug'}
+};
+const ringOf=pc=>(pc*7)%12;      // pc -> posición en círculo de quintas
+const pcOf=idx=>(idx*7)%12;      // posición -> pc
+const cname=c=>NAMES[c.pc]+TYPES[c.type].lab;
+const cnotes=c=>TYPES[c.type].iv.map(iv=>(c.pc+iv)%12);
+const MAJ=[...Array(12)].map((_,i)=>NAMES[pcOf(i)]);
+const MIN=[...Array(12)].map((_,i)=>NAMES[(pcOf(i)+9)%12]+'m');
+const DIM=[...Array(12)].map((_,i)=>NAMES[(pcOf(i)+11)%12]+'°');
+
+/* ===== estado ===== */
+let keyIdx=0;
+let song={title:'',tempo:120,loop:[],notas:''};
+let songs=[];
+let selChip=null, mode='add', playing=false, playTimers=[], editIdx=null;
+
+const LAYERS=[
+ {id:'campo',label:'Campo armónico',on:true},
+ {id:'prl',label:'P / R / L',on:false},
+ {id:'st',label:'Sust. tritonal',on:false},
+ {id:'bartok',label:'Ejes de Bartók',on:false}
+];
+const on=id=>LAYERS.find(l=>l.id===id).on;
+
+/* ===== audio ===== */
+let AC=null;
+function ac(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC;}
+function freq(pc,oct){return 440*Math.pow(2,((12*(oct+1)+pc)-69)/12);}
+function voicing(c){ // apila desde la raíz en octava 3
+  let last=-1,out=[];
+  for(const iv of TYPES[c.type].iv){let pc=(c.pc+iv)%12,oct=3;let m=12*(oct+1)+pc;while(m<=last)m+=12;last=m;out.push(m);}
+  return out;
+}
+function playChord(c,t0,dur,vol){
+  const ctx=ac(),midis=voicing(c);
+  midis.forEach((m,i)=>{
+    const o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();
+    o.type='triangle';o.frequency.value=440*Math.pow(2,(m-69)/12);
+    f.type='lowpass';f.frequency.value=2200;
+    const t=t0+i*0.02, v=(vol||0.16)/Math.sqrt(midis.length);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+0.02);
+    g.gain.setValueAtTime(v,t0+dur-0.25);g.gain.linearRampToValueAtTime(0.0001,t0+dur-0.02);
+    o.connect(f);f.connect(g);g.connect(ctx.destination);
+    o.start(t);o.stop(t0+dur);
+  });
+}
+function tick(t0,strong){
+  const ctx=ac(),o=ctx.createOscillator(),g=ctx.createGain();
+  o.type='sine';o.frequency.value=strong?1600:1100;
+  g.gain.setValueAtTime(strong?0.12:0.06,t0);g.gain.exponentialRampToValueAtTime(0.0001,t0+0.05);
+  o.connect(g);g.connect(ctx.destination);o.start(t0);o.stop(t0+0.06);
+}
+function stopAll(){playing=false;playTimers.forEach(clearTimeout);playTimers=[];document.querySelectorAll('.chip.playing').forEach(e=>e.classList.remove('playing'));}
+function playLoop(){
+  if(!song.loop.length)return;
+  stopAll();playing=true;
+  const ctx=ac(),bpm=+document.getElementById('bpm').value||120,beat=60/bpm,bar=4*beat;
+  const useClick=document.getElementById('click').checked;
+  const cycle=(t0)=>{
+    if(!playing)return;
+    song.loop.forEach((c,i)=>{
+      playChord(c,t0+i*bar,bar);
+      if(useClick)for(let b=0;b<4;b++)tick(t0+i*bar+b*beat,b===0);
+      playTimers.push(setTimeout(()=>{ if(!playing)return;
+        document.querySelectorAll('.chip.playing').forEach(e=>e.classList.remove('playing'));
+        const el=document.querySelector(`.chip[data-i="${i}"]`);if(el)el.classList.add('playing');
+      },Math.max(0,(t0+i*bar-ctx.currentTime)*1000)));
+    });
+    playTimers.push(setTimeout(()=>cycle(t0+song.loop.length*bar),Math.max(0,(t0+song.loop.length*bar-ctx.currentTime)*1000-120)));
+  };
+  cycle(ctx.currentTime+0.08);
+}
+
+/* ===== círculo ===== */
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const CX=280,CY=280,R1=250,R2=185,R3=125;
+function pol(r,a){const rad=(a-90)*Math.PI/180;return[CX+r*Math.cos(rad),CY+r*Math.sin(rad)];}
+function wedge(rO,rI,i){const a0=i*30-15,a1=i*30+15;
+  const[x0,y0]=pol(rO,a0),[x1,y1]=pol(rO,a1),[x2,y2]=pol(rI,a1),[x3,y3]=pol(rI,a0);
+  return`M${x0},${y0} A${rO},${rO} 0 0 1 ${x1},${y1} L${x2},${y2} A${rI},${rI} 0 0 0 ${x3},${y3} Z`;}
+function line(r1,i1,r2,i2,color,dash){const[x1,y1]=pol(r1,i1*30),[x2,y2]=pol(r2,i2*30);
+  return`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="2.5" ${dash?'stroke-dasharray="6 5"':''} opacity="0.9"/>`;}
+function draw(){
+  const s=[];
+  const diat={I:keyIdx,IV:(keyIdx+11)%12,V:(keyIdx+1)%12};
+  // posiciones del loop en el círculo
+  const outer={},inner={};
+  song.loop.forEach((c,n)=>{
+    const isMin=(c.type==='min'); // solo los menores viven en el anillo interno
+    const idx=ringOf(c.pc);
+    const pos=isMin?((idx+9)%12):idx; // inner[i] representa el pc (pcOf(i)+9)%12
+    const map=isMin?inner:outer;
+    if(!(pos in map))map[pos]=n+1;
+  });
+  for(let i=0;i<12;i++){
+    let fill='#262935',stroke=css('--line'),sw=1;
+    if(on('campo')&&(i===diat.I||i===diat.IV||i===diat.V))fill='#3d2b3a';
+    if(i in outer){fill='#8e3a68';stroke=css('--rosa');sw=2.5;}
+    if(i===keyIdx){stroke=css('--rosa');sw=2.5;}
+    s.push(`<path class="wedge" d="${wedge(R1,R2,i)}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" onclick="clickWedge(0,${i})"/>`);
+    const[tx,ty]=pol((R1+R2)/2,i*30);
+    s.push(`<text x="${tx}" y="${ty+6}" text-anchor="middle" font-size="21" font-weight="600" fill="${css('--rosa')}">${MAJ[i]}</text>`);
+    if(i in outer){const[bx,by]=pol(R1-16,i*30-11);s.push(`<circle cx="${bx}" cy="${by}" r="9" fill="${css('--rosa')}"/><text x="${bx}" y="${by+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#2a0f1e">${outer[i]}</text>`);}
+    let fill2='#20242e',stroke2=css('--line'),sw2=1;
+    if(on('campo')&&(i===keyIdx||i===(keyIdx+11)%12||i===(keyIdx+1)%12))fill2='#1d3340';
+    if(i in inner){fill2='#20597a';stroke2=css('--celeste');sw2=2.5;}
+    s.push(`<path class="wedge" d="${wedge(R2,R3,i)}" fill="${fill2}" stroke="${stroke2}" stroke-width="${sw2}" onclick="clickWedge(1,${i})"/>`);
+    const[mx,my]=pol((R2+R3)/2,i*30);
+    s.push(`<text x="${mx}" y="${my+5}" text-anchor="middle" font-size="16" font-weight="600" fill="${css('--celeste')}">${MIN[i]}</text>`);
+    if(i in inner){const[bx,by]=pol(R2-14,i*30-10);s.push(`<circle cx="${bx}" cy="${by}" r="8" fill="${css('--celeste')}"/><text x="${bx}" y="${by+3.5}" text-anchor="middle" font-size="10" font-weight="700" fill="#0d2430">${inner[i]}</text>`);}
+  }
+  s.push(`<circle cx="${CX}" cy="${CY}" r="${R3-8}" fill="#191b22" stroke="${css('--line')}"/>`);
+  s.push(`<text x="${CX}" y="${CY-8}" text-anchor="middle" font-size="30" font-weight="700" fill="${css('--text')}">${MAJ[keyIdx]}</text>`);
+  s.push(`<text x="${CX}" y="${CY+16}" text-anchor="middle" font-size="12" fill="${css('--muted')}">vii° : ${DIM[keyIdx]}</text>`);
+  if(on('st'))s.push(line(R3-8,keyIdx+1,R3-8,keyIdx+7,css('--amarillo'),false));
+  if(on('bartok')){s.push(line(R3-8,keyIdx,R3-8,keyIdx+6,css('--verde'),true));s.push(line(R3-8,keyIdx+3,R3-8,keyIdx+9,css('--verde'),true));}
+  if(on('prl')){
+    s.push(line(R2,keyIdx,R2,(keyIdx+9)%12,css('--violeta'),false));
+    s.push(line(R1-30,keyIdx,R2-30,keyIdx,css('--violeta'),false));
+    s.push(line(R1-30,keyIdx,R2-30,(keyIdx+1)%12,css('--violeta'),true));
+  }
+  document.getElementById('svg').innerHTML=s.join('');
+}
+function clickWedge(ring,i){
+  const pc=ring===0?pcOf(i):(pcOf(i)+9)%12;
+  const c={pc,type:ring===0?'maj':'min'};
+  playChord(c,ac().currentTime+0.03,1.4,0.2);
+  if(mode==='key'){keyIdx=i;render();}
+  else{song.loop.push(c);selChip=song.loop.length-1;render();}
+}
+
+/* ===== UI canción ===== */
+function chipHTML(c,i){
+  return`<span class="chip ${TYPES[c.type].cls} ${i===selChip?'sel':''}" data-i="${i}" onclick="selectChip(${i})">${cname(c)}<span class="bar">${i+1}</span></span>`;
+}
+function selectChip(i){
+  if(selChip===i){selChip=null;}else{selChip=i;playChord(song.loop[i],ac().currentTime+0.03,1.2,0.2);}
+  render();
+}
+function renderLoop(){
+  const el=document.getElementById('loop');
+  el.innerHTML=song.loop.length?song.loop.map(chipHTML).join(''):'<div class="empty">Tocá el círculo o el campo armónico para agregar acordes…</div>';
+  document.getElementById('chipTools').style.display=selChip===null?'none':'flex';
+  // tensión
+  const keyPc=pcOf(keyIdx);
+  const F={0:'T',4:'T',9:'T',2:'S',5:'S',7:'D',11:'D'};
+  const names={T:'tónica',S:'subdom.',D:'dominante',X:'vuelo'};
+  document.getElementById('tension').innerHTML=song.loop.map(c=>{
+    const f=F[(c.pc-keyPc+12)%12]||'X';
+    return`<span class="${f}">${cname(c)} · ${names[f]}</span>`;
+  }).join('');
+}
+function renderDiat(){
+  const keyPc=pcOf(keyIdx);
+  const chords=[
+    {pc:keyPc,type:'maj'},{pc:(keyPc+2)%12,type:'min'},{pc:(keyPc+4)%12,type:'min'},
+    {pc:(keyPc+5)%12,type:'maj'},{pc:(keyPc+7)%12,type:'maj'},{pc:(keyPc+7)%12,type:'d7'},
+    {pc:(keyPc+9)%12,type:'min'},{pc:(keyPc+11)%12,type:'dim'}
+  ];
+  document.getElementById('keyName').textContent=MAJ[keyIdx];
+  document.getElementById('diat').innerHTML=chords.map((c,n)=>
+    `<button onclick='addChord(${c.pc},"${c.type}")'>${cname(c)}</button>`).join('');
+}
+function addChord(pc,type){const c={pc,type};playChord(c,ac().currentTime+0.03,1.4,0.2);song.loop.push(c);selChip=song.loop.length-1;render();}
+function renderAnalysis(){
+  const el=document.getElementById('analysis'),sug=document.getElementById('sug');
+  if(song.loop.length<2){el.innerHTML='<div class="empty">Agregá al menos 2 acordes.</div>';sug.innerHTML='<div class="empty">—</div>';return;}
+  const rows=[];
+  for(let i=0;i<song.loop.length;i++){
+    const a=song.loop[i],b=song.loop[(i+1)%song.loop.length];
+    if(cname(a)===cname(b))continue;
+    const shared=cnotes(a).filter(n=>cnotes(b).includes(n));
+    const nm=shared.map(n=>NAMES[n]).join(', ');
+    const wrap=(i===song.loop.length-1)?' <span style="color:var(--muted)">(reinicio del loop)</span>':'';
+    let cls,txt;
+    if(shared.length>=2){cls='g2';txt=`comparten <b>${nm}</b> → vecinos íntimos. Sostené cualquiera de esas notas cantando y el cambio es invisible.`;}
+    else if(shared.length===1){cls='g1';txt=`comparten <b>${nm}</b> → conectables. Esa nota es tu pedal vocal en el cruce.`;}
+    else{cls='g0';txt=`no comparten notas → salto mágico (tipo Bartók). Apoyate en las tríadas de cada acorde y evitá saltos de voz en el cambio.`;}
+    rows.push(`<div class="tr ${cls}"><b>${cname(a)} → ${cname(b)}</b>${wrap}: ${txt}</div>`);
+  }
+  el.innerHTML=rows.join('')||'<div class="empty">Un solo acorde: lienzo limpio, todo el glue es tuyo.</div>';
+  // sugerencias
+  const first=song.loop[0],out=[];
+  const dom={pc:(first.pc+7)%12,type:'d7'};
+  out.push(`<div class="sug">🔁 <em>Dominante de reinicio:</em> en la última vuelta antes del estribillo, convertí el compás final en <b>${cname(dom)}</b> para relanzar el <b>${cname(first)}</b>.</div>`);
+  const mayor=song.loop.find(c=>c.type==='maj'),menor=song.loop.find(c=>c.type==='min');
+  if(mayor)out.push(`<div class="sug">🫁 <em>Respiración sus:</em> probá <b>${NAMES[mayor.pc]}sus4 → ${cname(mayor)}</b> dentro del compás.</div>`);
+  if(menor)out.push(`<div class="sug">🫁 <em>Respiración sus:</em> probá <b>${NAMES[menor.pc]}sus2 → ${cname(menor)}</b> dentro del compás.</div>`);
+  const keyPc=pcOf(keyIdx);
+  const FT={0:['T',[[4,'min'],[9,'min']]],4:['T',[[0,'maj'],[9,'min']]],9:['T',[[0,'maj'],[4,'min']]],2:['S',[[5,'maj']]],5:['S',[[2,'min']]],7:['D',[[11,'dim']]],11:['D',[[7,'maj']]]};
+  for(const c of song.loop){const rel=(c.pc-keyPc+12)%12;
+    if(FT[rel]){const alt=FT[rel][1][0];const altC={pc:(keyPc+alt[0])%12,type:alt[1]};
+      if(cname(altC)!==cname(c)){out.push(`<div class="sug">♻️ <em>Función intercambiable:</em> ${cname(c)} puede reemplazarse por <b>${cname(altC)}</b> (misma función) en alguna vuelta, para variar sin cambiar la historia.</div>`);break;}
+    }
+  }
+  out.push(`<div class="sug">🌀 <em>Salto de eje:</em> desde ${cname(first)}, un enlace Bartók sería <b>${NAMES[(first.pc+3)%12]}</b> o <b>${NAMES[(first.pc+6)%12]}</b> — un solo compás de vuelo y volvés a la columna.</div>`);
+  sug.innerHTML=out.slice(0,4).join('');
+}
+function render(){draw();renderDiat();renderLoop();renderAnalysis();renderSongs();}
+
+/* ===== chip tools ===== */
+document.querySelectorAll('#chipTools [data-t]').forEach(b=>b.onclick=()=>{
+  if(selChip===null)return;song.loop[selChip].type=b.dataset.t;
+  playChord(song.loop[selChip],ac().currentTime+0.03,1.2,0.2);render();
+});
+document.getElementById('delChip').onclick=()=>{if(selChip===null)return;song.loop.splice(selChip,1);selChip=null;render();};
+document.getElementById('dupChip').onclick=()=>{if(selChip===null)return;song.loop.splice(selChip+1,0,{...song.loop[selChip]});selChip++;render();};
+document.getElementById('clearLoop').onclick=()=>{song.loop=[];selChip=null;render();};
+
+/* ===== canciones ===== */
+function snap(){return{title:document.getElementById('title').value||'Sin título',keyIdx,tempo:+document.getElementById('bpm').value||120,notas:document.getElementById('notas').value||'',loop:song.loop.map(c=>({...c}))};}
+function loadSong(s,idx){
+  song={title:s.title,tempo:s.tempo,loop:s.loop.map(c=>({...c})),notas:s.notas||''};
+  keyIdx=s.keyIdx??0;editIdx=idx??null;selChip=null;
+  document.getElementById('title').value=s.title;
+  document.getElementById('bpm').value=s.tempo;
+  document.getElementById('notas').value=s.notas||'';
+  render();
+}
+function renderSongs(){
+  const el=document.getElementById('songs');
+  document.getElementById('count').textContent=songs.length;
+  el.innerHTML=songs.length?songs.map((s,i)=>
+    `<div class="songrow"><span class="nm" onclick="loadSong(songs[${i}],${i})">${s.title}</span>
+     <span class="meta">${MAJ[s.keyIdx??0]} · ${s.tempo} · ${s.loop.map(c=>cname(c)).join('–')}</span>
+     <button class="small warn" onclick="delSong(${i})">✕</button></div>`).join('')
+   :'<div class="empty">Todavía no guardaste ninguna. Armá una vuelta y tocá 💾, o 🎲.</div>';
+}
+function delSong(i){songs.splice(i,1);if(editIdx===i)editIdx=null;renderSongs();}
+document.getElementById('save').onclick=()=>{
+  const s=snap();
+  if(editIdx!==null&&songs[editIdx])songs[editIdx]=s;else songs.push(s),editIdx=songs.length-1;
+  renderSongs();
+};
+document.getElementById('nueva').onclick=()=>{editIdx=null;loadSong({title:'',tempo:120,loop:[],notas:'',keyIdx});document.getElementById('recipeHint').textContent='';};
+
+/* ===== randomizador ===== */
+const RECIPES=[
+ {n:'I–vi (relativa R)',m:'M',d:['I','I','vi','vi']},
+ {n:'I–IV (vecinos de quintas)',m:'M',d:['I','I','IV','IV']},
+ {n:'I–V–vi–IV (curva completa)',m:'M',d:['I','V','vi','IV']},
+ {n:'vi–IV–I–V (la curva, arrancando triste)',m:'M',d:['vi','IV','I','V']},
+ {n:'4→4m→1 (la hermosa del libro)',m:'M',d:['I','IV','IVm','I']},
+ {n:'Drone con respiración sus4',m:'M',d:['I','Isus4','I','I']},
+ {n:'2→5→1 (cierre clásico)',m:'M',d:['ii','V7','I','I']},
+ {n:'6→2→5→1',m:'M',d:['vi','ii','V7','I']},
+ {n:'Capicúa P/L: C→Cm→Ab→Cm',m:'M',d:['I','Im','bVI','Im']},
+ {n:'Eje de Bartók (salto a bIII)',m:'M',d:['I','I','bIII','bIII']},
+ {n:'i–VII (escalera menor)',m:'m',d:['i','i','VII','VII']},
+ {n:'i–VI–VII (épica barata)',m:'m',d:['i','VI','VII','VII']},
+ {n:'i–VII–III–VII (relativo adentro)',m:'m',d:['i','VII','III','VII']},
+ {n:'i–iv–i–v (menor puro)',m:'m',d:['i','iv','i','v']}
+];
+const DEG={
+ M:{'I':[0,'maj'],'Im':[0,'min'],'Isus4':[0,'sus4'],'ii':[2,'min'],'iii':[4,'min'],'IV':[5,'maj'],'IVm':[5,'min'],'V':[7,'maj'],'V7':[7,'d7'],'vi':[9,'min'],'bIII':[3,'maj'],'bVI':[8,'maj']},
+ m:{'i':[0,'min'],'III':[3,'maj'],'iv':[5,'min'],'v':[7,'min'],'VI':[8,'maj'],'VII':[10,'maj']}
+};
+const W1=['Antena','Ruta','Fantasma','Verano','Tormenta','Kiosco','Satélite','Baldío','Colectivo','Incendio','Playa','Motor','Dinosaurio','Cometa','Terminal'];
+const W2=['de la costa','del futuro','en llamas','sin dueño','de neón','del 2002','eterno','en la niebla','del espacio','de madrugada','fantasma','del sur'];
+document.getElementById('random').onclick=()=>{
+  const r=RECIPES[Math.floor(Math.random()*RECIPES.length)];
+  keyIdx=Math.floor(Math.random()*12);
+  const keyPc=pcOf(keyIdx);
+  const base=r.m==='M'?keyPc:(keyPc+9)%12;
+  song.loop=r.d.map(t=>{const[st,ty]=DEG[r.m][t];return{pc:(base+st)%12,type:ty};});
+  selChip=null;editIdx=null;
+  document.getElementById('title').value=W1[Math.floor(Math.random()*W1.length)]+' '+W2[Math.floor(Math.random()*W2.length)];
+  document.getElementById('bpm').value=100+2*Math.floor(Math.random()*21);
+  document.getElementById('recipeHint').textContent='🎲 Receta usada: '+r.n+(r.m==='m'?' (en '+NAMES[base]+'m, relativa de '+MAJ[keyIdx]+')':' (en '+MAJ[keyIdx]+')');
+  render();
+};
+
+/* ===== import/export ===== */
+document.getElementById('exportar').onclick=()=>{
+  const cur=snap();
+  const hayActual=cur.loop.length&&editIdx===null;
+  const data={app:'loop-sesion-circulo',version:2,exportado:new Date().toISOString(),canciones:hayActual?[...songs,cur]:songs};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='loop-sesion-canciones.json';a.click();URL.revokeObjectURL(a.href);
+};
+document.getElementById('importar').onclick=()=>document.getElementById('file').click();
+const CHORD_RE=/^([A-G][b#]?)(m(?!aj)|dim|°|aug|\+|7|sus2|sus4)?$/;
+const PC={'C':0,'C#':1,'Db':1,'D':2,'D#':3,'Eb':3,'E':4,'F':5,'F#':6,'Gb':6,'G':7,'G#':8,'Ab':8,'A':9,'A#':10,'Bb':10,'B':11};
+function parseChord(x){
+  if(typeof x==='object'&&x&&'pc'in x)return{pc:((x.pc%12)+12)%12,type:TYPES[x.type]?x.type:'maj'};
+  const m=CHORD_RE.exec(String(x).trim());if(!m)return null;
+  const ty={undefined:'maj','m':'min','dim':'dim','°':'dim','aug':'aug','+':'aug','7':'d7','sus2':'sus2','sus4':'sus4'}[m[2]];
+  return{pc:PC[m[1]],type:ty};
+}
+document.getElementById('file').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{try{
+    const j=JSON.parse(rd.result);
+    const list=j.canciones||j.songs||(Array.isArray(j)?j:[]);
+    let added=0;
+    for(const s of list){
+      const loop=(s.loop||[]).map(parseChord).filter(Boolean);
+      if(!loop.length)continue;
+      songs.push({title:s.title||s.t||'Importada',keyIdx:s.keyIdx??(s.key&&MAJ.indexOf(s.key)>=0?MAJ.indexOf(s.key):0),tempo:s.tempo||120,notas:s.notas||'',loop});added++;
+    }
+    renderSongs();
+    document.getElementById('recipeHint').textContent='⬆ Importadas '+added+' canciones.';
+  }catch(err){document.getElementById('recipeHint').textContent='⚠ JSON inválido: '+err.message;}
+  e.target.value='';};
+  rd.readAsText(f);
+};
+
+/* ===== modos, capas, transporte ===== */
+document.getElementById('modeAdd').onclick=()=>{mode='add';document.getElementById('modeAdd').classList.add('on');document.getElementById('modeKey').classList.remove('on');};
+document.getElementById('modeKey').onclick=()=>{mode='key';document.getElementById('modeKey').classList.add('on');document.getElementById('modeAdd').classList.remove('on');};
+const tb=document.getElementById('toggles');
+LAYERS.forEach(l=>{const b=document.createElement('button');b.className='tog'+(l.on?' on':'');b.textContent=l.label;b.onclick=()=>{l.on=!l.on;b.classList.toggle('on',l.on);draw();};tb.appendChild(b);});
+document.getElementById('play').onclick=playLoop;
+document.getElementById('stop').onclick=stopAll;
+document.getElementById('bpm').onchange=()=>{if(playing)playLoop();};
+
+render();
+</script>
+</body>
+</html>
